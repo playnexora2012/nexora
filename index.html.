@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#090b20;color:white}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#101334}
+.logo{font-size:27px;font-weight:bold;color:#9c83ff}
+nav a{color:white;text-decoration:none;margin:10px}
+.hero{text-align:center;padding:85px 20px;background:linear-gradient(135deg,#21145b,#102c68)}
+h1{font-size:55px;margin:10px}
+.hero p{font-size:18px;color:#d8d5ff}
+button{background:#8062ff;color:white;border:0;border-radius:9px;padding:12px 20px;cursor:pointer}
+section{padding:35px 7%}
+h2{color:#a997ff}
+.cards{display:flex;gap:18px;flex-wrap:wrap}
+.card{background:#171b3d;border:1px solid #45417e;border-radius:14px;padding:22px;flex:1;min-width:190px}
+input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #555;background:#11152e;color:white}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NEXORA</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#games">Games</a>
+<a href="#shop">Shop</a>
+<a href="#feedback">Feedback</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>YOUR WORLD. YOUR GAMES.</h1>
+<p>Explore new worlds. Meet friends. Create your adventure.</p>
+<button onclick="document.getElementById('games').scrollIntoView()">Explore Games</button>
+</div>
+
+<section id="games">
+<h2>🎮 GAMES</h2>
+<div class="cards">
+<div class="card"><h3>Hide & Seek</h3><p>Coming Soon</p></div>
+<div class="card"><h3>Tag</h3><p>Coming Soon</p></div>
+<div class="card"><h3>Obby Race</h3><p>Coming Soon</p></div>
+<div class="card"><h3>Dance Battle</h3><p>Coming Soon</p></div>
+</div>
+</section>
+
+<section id="shop">
+<h2>✨ FREE SHOP</h2>
+<div class="cards">
+<div class="card"><h3>Cool Hairstyles</h3><p>Free items coming soon!</p></div>
+<div class="card"><h3>Outfits</h3><p>Free items coming soon!</p></div>
+<div class="card"><h3>Accessories</h3><p>Free items coming soon!</p></div>
+</div>
+</section>
+
+<section id="feedback">
+<h2>💬 SHARE YOUR FEEDBACK</h2>
+<p>Tell us what you think about NEXORA.</p>
+<form onsubmit="event.preventDefault();alert('Thanks for your feedback! This demo does not save submissions yet.');">
+<input placeholder="Your username (optional)">
+<textarea placeholder="Write your feedback..." rows="4" required></textarea>
+<button type="submit">Send Feedback</button>
+</form>
+</section>
+
+<footer>© 2026 NEXORA · YOUR WORLD. YOUR GAMES.</footer>
+</body>
+</html>
