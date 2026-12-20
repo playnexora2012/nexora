@@ -116,76 +116,206 @@ footer{text-align:center;padding:25px;color:#aaa}
   font-size: 18px;
   cursor: pointer;
 }
+<style>
+#obby3d {
+  background: #100b2d;
+  color: white;
+  padding: 20px;
+  border: 2px solid #8055ff;
+  border-radius: 18px;
+  text-align: center;
+  margin: 25px 0;
+}
+#obby3d canvas {
+  width: 100%;
+  height: 420px;
+  display: block;
+  border-radius: 12px;
+}
+#obby3d button {
+  background: #754bff;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 22px;
+  margin: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
 </style>
 
-<section id="obby">
-  <h2>🏁 OBBY RACE</h2>
-  <p>Jump over the obstacles and beat your high score!</p>
-  <div id="obby-track">
-    <div id="obby-player"></div>
-    <div id="obby-obstacle"></div>
-  </div>
-  <p>Score: <span id="obby-score">0</span></p>
-  <p id="obby-message">Press JUMP to start!</p>
-  <button id="obby-jump" onclick="obbyJump()">JUMP!</button>
+<section id="obby3d">
+  <h2>🌌 NEXORA: SKY OBBY</h2>
+  <p>Jump across the floating platforms and collect the coins!</p>
+  <div id="obby3d-status">Loading your 3D world...</div>
+  <div id="obby3d-world"></div>
+  <button id="obby3d-left">◀ LEFT</button>
+  <button id="obby3d-jump">JUMP ▲</button>
+  <button id="obby3d-right">RIGHT ▶</button>
+  <p>Coins: <span id="obby3d-coins">0</span></p>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-let obbyStarted = false;
-let obbyY = 0;
-let obbyVelocity = 0;
-let obbyScore = 0;
-let obstacleX = 500;
-let obbyTimer;
-
-function obbyJump() {
-  if (!obbyStarted) {
-    obbyStarted = true;
-    document.getElementById("obby-message").textContent = "Go! Go! Go!";
-    obbyTimer = setInterval(obbyUpdate, 20);
+(() => {
+  const host = document.getElementById("obby3d-world");
+  const status = document.getElementById("obby3d-status");
+  if (!window.THREE) {
+    status.textContent = "3D engine could not load. Check your internet connection.";
+    return;
   }
 
-  if (obbyY === 0) obbyVelocity = 13;
-}
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x100b35);
+  scene.fog = new THREE.Fog(0x100b35, 18, 65);
 
-function obbyUpdate() {
-  const player = document.getElementById("obby-player");
-  const obstacle = document.getElementById("obby-obstacle");
+  const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 100);
+  camera.position.set(0, 6, 10);
 
-  obbyY += obbyVelocity;
-  obbyVelocity -= 0.7;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  host.appendChild(renderer.domElement);
 
-  if (obbyY < 0) {
-    obbyY = 0;
-    obbyVelocity = 0;
+  scene.add(new THREE.HemisphereLight(0xaacaff, 0x25104c, 2));
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(-5, 12, 8);
+  light.castShadow = true;
+  scene.add(light);
+
+  const platformMaterial = new THREE.MeshStandardMaterial({
+    color: 0x7045ff, roughness: 0.35, metalness: 0.25
+  });
+
+  function platform(x, y, z, w, d, color=0x7045ff) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.5, d),
+      new THREE.MeshStandardMaterial({ color, metalness: 0.25, roughness: 0.35 })
+    );
+    mesh.position.set(x, y, z);
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
+    scene.add(mesh);
+    return mesh;
   }
 
-  player.style.bottom = obbyY + "px";
-
-  obstacleX -= 5;
-
-  if (obstacleX < -40) {
-    obstacleX = 500;
-    obbyScore++;
-    document.getElementById("obby-score").textContent = obbyScore;
+  platform(0, 0, 0, 8, 8, 0x5630bb);
+  for (let i = 1; i < 12; i++) {
+    platform(Math.sin(i * 1.5) * 2, i * 0.35, -i * 4,
+      3.5, 3, i % 2 ? 0x754bff : 0x168eea);
   }
 
-  obstacle.style.left = obstacleX + "px";
+  const player = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.8, 1.1, 0.55),
+    new THREE.MeshStandardMaterial({ color: 0x20cfff })
+  );
+  body.position.y = 1.1;
+  body.castShadow = true;
+  player.add(body);
 
-  if (obstacleX < 90 && obstacleX > 35 && obbyY < 30) {
-    clearInterval(obbyTimer);
-    obbyStarted = false;
-    document.getElementById("obby-message").textContent =
-      "Game over! Press JUMP to try again.";
-  }
-}
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffd4b0 })
+  );
+  head.position.y = 1.95;
+  player.add(head);
 
-document.addEventListener("keydown", function(event) {
-  if (event.code === "Space" || event.code === "ArrowUp") {
-    event.preventDefault();
-    obbyJump();
+  scene.add(player);
+  player.position.set(0, 0.25, 2);
+
+  const coins = [];
+  const coinMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffd928, emissive: 0x664400, metalness: 0.7
+  });
+  for (let i = 1; i <= 10; i++) {
+    const coin = new THREE.Mesh(
+      new THREE.TorusGeometry(0.35, 0.12, 10, 20),
+      coinMaterial
+    );
+    coin.position.set(Math.sin(i * 1.5) * 2, i * 0.35 + 1.3, -i * 4);
+    scene.add(coin);
+    coins.push(coin);
   }
-});
+
+  let velocity = 0;
+  let jumping = false;
+  let score = 0;
+  const keys = {};
+  let won = false;
+
+  function jump() {
+    if (!jumping && !won) {
+      velocity = 0.22;
+      jumping = true;
+    }
+  }
+
+  document.getElementById("obby3d-jump").onclick = jump;
+  document.getElementById("obby3d-left").onclick = () => {
+    player.position.x = Math.max(-3, player.position.x - 0.8);
+  };
+  document.getElementById("obby3d-right").onclick = () => {
+    player.position.x = Math.min(3, player.position.x + 0.8);
+  };
+
+  document.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Space" || e.code === "ArrowUp") jump();
+  });
+  document.addEventListener("keyup", e => keys[e.code] = false);
+
+  status.textContent = "Use A/D or arrow keys to move. Space to jump!";
+
+  function resize() {
+    const w = host.clientWidth || 600;
+    const h = 420;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    if (!won) {
+      if (keys.ArrowLeft || keys.KeyA) player.position.x -= 0.06;
+      if (keys.ArrowRight || keys.KeyD) player.position.x += 0.06;
+      player.position.x = THREE.MathUtils.clamp(player.position.x, -3.5, 3.5);
+
+      player.position.y += velocity;
+      velocity -= 0.012;
+      if (player.position.y <= 0.25) {
+        player.position.y = 0.25;
+        velocity = 0;
+        jumping = false;
+      }
+
+      coins.forEach(coin => {
+        coin.rotation.y += 0.04;
+        if (coin.visible && player.position.distanceTo(coin.position) < 1.5) {
+          coin.visible = false;
+          score++;
+          document.getElementById("obby3d-coins").textContent = score;
+        }
+      });
+
+      if (player.position.z < -43) {
+        won = true;
+        status.textContent = "🏆 YOU DID IT! SKY OBBY COMPLETE!";
+      }
+    }
+
+    player.position.z -= 0.035;
+    camera.position.set(player.position.x * 0.3, player.position.y + 6, player.position.z + 9);
+    camera.lookAt(player.position.x, player.position.y, player.position.z - 3);
+    renderer.render(scene, camera);
+  }
+
+  animate();
+})();
 </script>
 </body>
 </html>
