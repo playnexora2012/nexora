@@ -116,77 +116,231 @@ footer{text-align:center;padding:25px;color:#aaa}
   font-size: 18px;
   cursor: pointer;
 }
+
 <style>
-#obby3d {
-  background: #100b2d;
+#nexora-game {
+  background: linear-gradient(135deg,#100b35,#17145a,#071b40);
   color: white;
   padding: 20px;
-  border: 2px solid #8055ff;
   border-radius: 18px;
   text-align: center;
-  margin: 25px 0;
+  font-family: Arial, sans-serif;
 }
-#obby3d canvas {
+#nexora-game canvas {
   width: 100%;
-  height: 420px;
+  max-width: 650px;
+  border: 3px solid #8b5cff;
+  border-radius: 14px;
   display: block;
-  border-radius: 12px;
+  margin: 15px auto;
 }
-#obby3d button {
-  background: #754bff;
+#nexora-game button {
+  background: #743cff;
   color: white;
   border: 0;
-  border-radius: 10px;
-  padding: 12px 22px;
-  margin: 8px;
-  font-size: 16px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  margin: 5px;
+  font-size: 17px;
   cursor: pointer;
 }
 </style>
 
-<section id="obby3d">
-  <h2>🌌 NEXORA: SKY OBBY</h2>
-  <p>Jump across the floating platforms and collect the coins!</p>
-  <div id="obby3d-status">Loading your 3D world...</div>
-  <div id="obby3d-world"></div>
-  <button id="obby3d-left">◀ LEFT</button>
-  <button id="obby3d-jump">JUMP ▲</button>
-  <button id="obby3d-right">RIGHT ▶</button>
-  <p>Coins: <span id="obby3d-coins">0</span></p>
+<section id="nexora-game">
+  <h2>🌌 NEXORA SKY OBBY</h2>
+  <p>Run, jump and collect coins!</p>
+  <div id="nexora-score">💎 Coins: 0</div>
+  <canvas id="nexora-canvas" width="650" height="380"></canvas>
+  <div>
+    <button id="nexora-left">⬅ LEFT</button>
+    <button id="nexora-jump">⬆ JUMP</button>
+    <button id="nexora-right">RIGHT ➡</button>
+  </div>
+  <p id="nexora-message">Reach the finish line!</p>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (() => {
-  const host = document.getElementById("obby3d-world");
-  const status = document.getElementById("obby3d-status");
-  if (!window.THREE) {
-    status.textContent = "3D engine could not load. Check your internet connection.";
-    return;
-  }
-
+  const canvas = document.getElementById("nexora-canvas");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x100b35);
-  scene.fog = new THREE.Fog(0x100b35, 18, 65);
+  scene.background = new THREE.Color(0x111044);
 
-  const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 100);
-  camera.position.set(0, 6, 10);
+  const camera = new THREE.PerspectiveCamera(
+    70, 650 / 380, 0.1, 100
+  );
+  camera.position.set(0, 5, 10);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  host.appendChild(renderer.domElement);
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    antialias: true
+  });
+  renderer.setSize(650, 380);
 
-  scene.add(new THREE.HemisphereLight(0xaacaff, 0x25104c, 2));
-  const light = new THREE.DirectionalLight(0xffffff, 2);
-  light.position.set(-5, 12, 8);
-  light.castShadow = true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x444477,2));
+
+  const light = new THREE.DirectionalLight(0xffffff,2);
+  light.position.set(5,10,5);
   scene.add(light);
 
-  const platformMaterial = new THREE.MeshStandardMaterial({
-    color: 0x7045ff, roughness: 0.35, metalness: 0.25
+  function block(x,y,z,sx,sy,sz,color) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sx,sy,sz),
+      new THREE.MeshStandardMaterial({color})
+    );
+    mesh.position.set(x,y,z);
+    scene.add(mesh);
+    return mesh;
+  }
+
+  // Floating obby platforms
+  for(let i=0;i<12;i++){
+    block(
+      Math.sin(i)*2,
+      0,
+      -i*3,
+      3,0.35,2.5,
+      i%2 ? 0x743cff : 0x00cfff
+    );
+  }
+
+  // Original fully covered NEXORA character
+  const player = new THREE.Group();
+
+  const hoodie = new THREE.MeshStandardMaterial({color:0x8b42ff});
+  const pants = new THREE.MeshStandardMaterial({color:0x17234e});
+  const skin = new THREE.MeshStandardMaterial({color:0xd69a72});
+  const shoes = new THREE.MeshStandardMaterial({color:0x00d9ff});
+
+  function bodyPart(x,y,z,sx,sy,sz,material){
+    const part = new THREE.Mesh(
+      new THREE.BoxGeometry(sx,sy,sz),material
+    );
+    part.position.set(x,y,z);
+    player.add(part);
+  }
+
+  // Legs and shoes
+  bodyPart(-0.22,0.55,0,0.32,0.8,0.38,pants);
+  bodyPart(0.22,0.55,0,0.32,0.8,0.38,pants);
+  bodyPart(-0.22,0.12,0.08,0.4,0.22,0.55,shoes);
+  bodyPart(0.22,0.12,0.08,0.4,0.22,0.55,shoes);
+
+  // Hoodie body and arms
+  bodyPart(0,1.35,0,0.95,1.05,0.55,hoodie);
+  bodyPart(-0.62,1.35,0,0.3,0.9,0.35,hoodie);
+  bodyPart(0.62,1.35,0,0.3,0.9,0.35,hoodie);
+
+  // Head and hood
+  bodyPart(0,2.15,0,0.62,0.65,0.58,skin);
+  bodyPart(0,2.48,-0.12,0.78,0.25,0.65,hoodie);
+
+  scene.add(player);
+  player.position.set(0,0.3,3);
+
+  // Collectible coins
+  const coins=[];
+  for(let i=0;i<8;i++){
+    const coin = new THREE.Mesh(
+      new THREE.TorusGeometry(0.3,0.08,8,20),
+      new THREE.MeshStandardMaterial({
+        color:0xffd700,metalness:0.6
+      })
+    );
+    coin.position.set(Math.sin(i)*1.5,1.2,-i*4-2);
+    scene.add(coin);
+    coins.push(coin);
+  }
+
+  let move=0;
+  let jumping=false;
+  let velocity=0;
+  let score=0;
+  let gameOver=false;
+
+  function steer(direction){
+    move=direction;
+  }
+
+  document.getElementById("nexora-left")
+    .onpointerdown=()=>steer(-1);
+  document.getElementById("nexora-right")
+    .onpointerdown=()=>steer(1);
+  document.getElementById("nexora-left")
+    .onpointerup=()=>steer(0);
+  document.getElementById("nexora-right")
+    .onpointerup=()=>steer(0);
+
+  function jump(){
+    if(!jumping && !gameOver){
+      jumping=true;
+      velocity=0.19;
+    }
+  }
+
+  document.getElementById("nexora-jump")
+    .onclick=jump;
+
+  document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft" || e.key==="a") move=-1;
+    if(e.key==="ArrowRight" || e.key==="d") move=1;
+    if(e.code==="Space") jump();
   });
 
+  document.addEventListener("keyup",e=>{
+    if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))
+      move=0;
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+
+    if(!gameOver){
+      player.position.x += move*0.09;
+      player.position.x=Math.max(-2.5,Math.min(2.5,player.position.x));
+
+      player.position.z -= 0.035;
+
+      player.position.y += velocity;
+      velocity -= 0.009;
+
+      if(player.position.y<=0.3){
+        player.position.y=0.3;
+        jumping=false;
+        velocity=0;
+      }
+
+      coins.forEach(coin=>{
+        coin.rotation.y+=0.06;
+        if(!coin.userData.collected &&
+          coin.position.distanceTo(player.position)<1){
+          coin.userData.collected=true;
+          coin.visible=false;
+          score++;
+          document.getElementById("nexora-score").textContent=
+            "💎 Coins: "+score;
+        }
+      });
+
+      if(player.position.z < -32){
+        gameOver=true;
+        document.getElementById("nexora-message").textContent=
+          "🏆 You reached the finish! Great job!";
+      }
+    }
+
+    camera.position.x=player.position.x*0.35;
+    camera.position.z=player.position.z+9;
+    camera.position.y=player.position.y+5;
+    camera.lookAt(player.position.x,player.position.y+1,
+      player.position.z-3);
+
+    renderer.render(scene,camera);
+  }
+
+  animate();
+})();
+</script>
   function platform(x, y, z, w, d, color=0x7045ff) {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.5, d),
