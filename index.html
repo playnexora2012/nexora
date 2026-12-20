@@ -69,5 +69,123 @@ footer{text-align:center;padding:25px;color:#aaa}
 </section>
 
 <footer>© 2026 NEXORA · YOUR WORLD. YOUR GAMES.</footer>
+
+<style>
+#obby {
+  background: #15102e;
+  border: 2px solid #754bff;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  color: white;
+  margin: 25px 0;
+}
+#obby-track {
+  height: 180px;
+  background: linear-gradient(#292052, #17132c);
+  border-bottom: 8px solid #8b5cff;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+#obby-player {
+  position: absolute;
+  bottom: 0;
+  left: 55px;
+  width: 35px;
+  height: 45px;
+  background: #35c9ff;
+  border-radius: 8px;
+}
+#obby-obstacle {
+  position: absolute;
+  bottom: 0;
+  right: -40px;
+  width: 30px;
+  height: 38px;
+  background: #ff4b9a;
+  border-radius: 5px;
+}
+#obby-jump {
+  margin-top: 15px;
+  padding: 12px 30px;
+  background: #754bff;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+</style>
+
+<section id="obby">
+  <h2>🏁 OBBY RACE</h2>
+  <p>Jump over the obstacles and beat your high score!</p>
+  <div id="obby-track">
+    <div id="obby-player"></div>
+    <div id="obby-obstacle"></div>
+  </div>
+  <p>Score: <span id="obby-score">0</span></p>
+  <p id="obby-message">Press JUMP to start!</p>
+  <button id="obby-jump" onclick="obbyJump()">JUMP!</button>
+</section>
+
+<script>
+let obbyStarted = false;
+let obbyY = 0;
+let obbyVelocity = 0;
+let obbyScore = 0;
+let obstacleX = 500;
+let obbyTimer;
+
+function obbyJump() {
+  if (!obbyStarted) {
+    obbyStarted = true;
+    document.getElementById("obby-message").textContent = "Go! Go! Go!";
+    obbyTimer = setInterval(obbyUpdate, 20);
+  }
+
+  if (obbyY === 0) obbyVelocity = 13;
+}
+
+function obbyUpdate() {
+  const player = document.getElementById("obby-player");
+  const obstacle = document.getElementById("obby-obstacle");
+
+  obbyY += obbyVelocity;
+  obbyVelocity -= 0.7;
+
+  if (obbyY < 0) {
+    obbyY = 0;
+    obbyVelocity = 0;
+  }
+
+  player.style.bottom = obbyY + "px";
+
+  obstacleX -= 5;
+
+  if (obstacleX < -40) {
+    obstacleX = 500;
+    obbyScore++;
+    document.getElementById("obby-score").textContent = obbyScore;
+  }
+
+  obstacle.style.left = obstacleX + "px";
+
+  if (obstacleX < 90 && obstacleX > 35 && obbyY < 30) {
+    clearInterval(obbyTimer);
+    obbyStarted = false;
+    document.getElementById("obby-message").textContent =
+      "Game over! Press JUMP to try again.";
+  }
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.code === "Space" || event.code === "ArrowUp") {
+    event.preventDefault();
+    obbyJump();
+  }
+});
+</script>
 </body>
 </html>
