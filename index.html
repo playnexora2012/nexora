@@ -100,13 +100,20 @@ function roof(parent,x,y,z,w,d,material){
  r.scale.set(w*.78,.75,d*.78);
  r.castShadow=true;parent.add(r);
 }
+const doors = [];
+
 function house(x,z,w=11,d=10,h=7,color=wallColors[0],style=0){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const wall=mat(color),roofMat=roofMats[style%3];
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const wall=mat(color);
+ const roofMat=roofMats[style%3];
+
  cube(g,0,h/2,0,w,h,d,wall);
  cube(g,0,h+.12,0,w+.5,.25,d+.5,dark);
  roof(g,0,h+.9,0,w+1,d+1,roofMat);
- // Front windows and frames
+
  for(let xx of [-w*.3,w*.3]){
   cube(g,xx,h*.62,d/2+.06,2.1,2.1,.16,dark);
   cube(g,xx,h*.62,d/2+.16,1.75,1.75,.08,glass);
@@ -114,30 +121,30 @@ function house(x,z,w=11,d=10,h=7,color=wallColors[0],style=0){
   cube(g,xx,h*.62,d/2+.22,1.8,.09,.08,mat(0xf3e4ce));
   cube(g,xx,h*.62,d/2+.3,2.4,.12,.45,mat(0xddd0ba));
  }
- // Door and steps
- cube(g,0,1.25,d/2+.1,1.5,2.5,.18,wood);
+
+ // Interactive hinged door
+ const hinge=new THREE.Group();
+ hinge.position.set(-.75,0,d/2+.22);
+ g.add(hinge);
+
+ const door=cube(hinge,.75,1.25,0,1.5,2.5,.18,wood);
+ door.castShadow=true;
+
  cube(g,0,.18,d/2+.7,2.5,.35,1.1,sidewalk);
- // Side windows
+
  for(let zz of [-d*.25,d*.25]){
   cube(g,w/2+.08,h*.6,zz,.14,1.8,1.8,dark);
   cube(g,w/2+.16,h*.6,zz,.08,1.5,1.5,glass);
  }
- // Porch supports and balcony
- for(let xx of [-2.2,2.2])cube(g,xx,1.7,d/2+.8,.18,3.4,.18,mat(0xf1dfc6));
- cube(g,0,3.4,d/2+.8,5,.2,.25,mat(0xf1dfc6));
- return g;
-}
-function tower(x,z,w,d,h,color){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- cube(g,0,h/2,0,w,h,d,mat(color));
- for(let y=3;y<h-1;y+=3.5){
-  for(let xx=-w/2+1.1;xx<w/2;xx+=2.2){
-   cube(g,xx,y,d/2+.07,1.35,1.8,.12,dark);
-   cube(g,xx,y,d/2+.15,1.12,1.55,.06,glass);
-  }
- }
- cube(g,0,h+.2,0,w+.5,.4,d+.5,dark);
- cube(g,0,h+.6,0,w*.6,.4,d*.6,mat(0x657b9a));
+
+ doors.push({
+  hinge:hinge,
+  x:x,
+  z:z+d/2+.22,
+  opened:false,
+  angle:0
+ });
+
  return g;
 }
 function tree(x,z,s=1){
