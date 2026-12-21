@@ -1,63 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXORA - NEXORA CITY</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#10152b;font-family:Arial,sans-serif;color:white}
-#hud{position:fixed;top:18px;left:18px;z-index:5;background:#11182dcc;border:1px solid #8272ff;border-radius:14px;padding:13px 18px}
-#hud strong{font-size:20px;color:#b6a5ff}
-#help{font-size:12px;color:#d8d8ef;margin-top:7px;line-height:1.6}
-#screen{position:fixed;inset:0;z-index:10;background:linear-gradient(135deg,#10152beF,#30216beF);display:flex;align-items:center;justify-content:center;text-align:center}
-.panel{padding:35px;max-width:520px}
-h1{font-size:clamp(42px,8vw,76px);margin:0;color:#a995ff;text-shadow:0 0 25px #765bff}
-.panel p{color:#e2e1ff;line-height:1.6}
-button{background:linear-gradient(120deg,#7455ff,#18a7ed);border:0;border-radius:12px;color:white;font-size:18px;font-weight:bold;padding:15px 35px;cursor:pointer}
-#message{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:4;color:white;background:#11182dcc;padding:10px 18px;border-radius:12px;font-size:13px}
-</style>
+<title>NEXORA</title>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
 </script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#10152b;font-family:Arial;color:white}
+#hud{position:fixed;top:16px;left:16px;z-index:3;background:#171b35dd;padding:15px 20px;border:1px solid #8c70ff;border-radius:14px}
+#hud strong{font-size:24px;color:#a995ff}
+#help{font-size:12px;line-height:1.8;margin-top:8px}
+#prompt{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:3;background:#171b35dd;padding:12px 20px;border-radius:12px;text-align:center}
+#screen{position:fixed;inset:0;background:linear-gradient(140deg,#11152c,#32216b);z-index:5;display:flex;align-items:center;justify-content:center;text-align:center}
+.panel{max-width:520px;padding:30px}
+h1{font-size:clamp(48px,9vw,85px);margin:0;color:#ad98ff;text-shadow:0 0 25px #7959ff}
+button{border:0;border-radius:12px;padding:15px 35px;background:linear-gradient(120deg,#7555ff,#159fe8);color:white;font-size:18px;font-weight:bold;cursor:pointer}
+p{line-height:1.6;color:#e4e0ff}
+</style>
 </head>
 <body>
+
 <div id="hud">
-<strong>PLAYNEXORA</strong><br>
+<strong>NEXORA</strong><br>
 NEXORA CITY
-<div id="help">WASD: Move · SPACE: Jump<br>Mouse: Look · V: Camera · ESC: Pause</div>
+<div id="help">
+WASD – Move<br>
+SPACE – Jump<br>
+Mouse – Look around<br>
+V – Change camera<br>
+E – Open / close doors<br>
+ESC – Pause
 </div>
-<div id="message">Explore NEXORA CITY</div>
+</div>
+
+<div id="prompt">Explore NEXORA CITY</div>
+
 <div id="screen">
 <div class="panel">
-<h1>NEXORA CITY</h1>
-<p>Explore a new 3D world. Discover the city, explore the buildings and get ready for your next adventure.</p>
-<button id="play">PLAY NOW</button>
+<h1>NEXORA</h1>
+<p>YOUR WORLD. YOUR GAMES.</p>
+<p>Explore the city, discover buildings and find hidden places.</p>
+<button id="play">ENTER CITY</button>
 </div>
 </div>
 
 <script type="module">
 import * as THREE from "three";
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x91c9f4);
-scene.fog = new THREE.Fog(0x91c9f4,65,190);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9f4);
+scene.fog=new THREE.Fog(0x91c9f4,90,230);
 
-const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.2;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9edff,0x536044,2));
-const sun=new THREE.DirectionalLight(0xfff0d5,3);
-sun.position.set(-35,65,30);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x46533c,2));
+
+const sun=new THREE.DirectionalLight(0xffe6c4,3);
+sun.position.set(-40,70,30);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-100;
@@ -66,242 +77,377 @@ sun.shadow.camera.top=100;
 sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
-const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const grass=mat(0x579b50),road=mat(0x303844),sidewalk=mat(0xb6b8bd);
-const wallColors=[0xe5b982,0xe9e4d6,0x9bb8ca,0xd98d72,0xb9a5d8,0xd9d28d];
-const dark=mat(0x293449),glass= new THREE.MeshStandardMaterial({color:0x8ed9f5,roughness:.18,metalness:.25});
-const wood=mat(0x71472e),roofMats=[mat(0x493d4a),mat(0x74483d),mat(0x384b5a)];
-const boxGeo=new THREE.BoxGeometry(1,1,1);
+const material=(color,roughness=.8,metalness=0)=>
+ new THREE.MeshStandardMaterial({color,roughness,metalness});
 
-function cube(parent,x,y,z,w,h,d,material){
- const m=new THREE.Mesh(boxGeo,material);
- m.position.set(x,y,z);m.scale.set(w,h,d);
- m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
-}
-function ground(){
- cube(scene,0,-.8,0,240,1.4,240,grass);
- cube(scene,0,-.05,0,15,.2,220,road);
- cube(scene,0,-.02,0,220,.15,15,road);
- cube(scene,8,.02,0,2,.12,220,sidewalk);
- cube(scene,-8,.02,0,2,.12,220,sidewalk);
- cube(scene,0,.02,8,220,.12,2,sidewalk);
- cube(scene,0,.02,-8,220,.12,2,sidewalk);
- for(let z=-95;z<100;z+=12){
-  cube(scene,0,.08,z, .18,.04,5,mat(0xf3e7b4));
- }
- for(let x=-95;x<100;x+=12){
-  cube(scene,x,.08,0,5,.04,.18,mat(0xf3e7b4));
- }
-}
-function roof(parent,x,y,z,w,d,material){
- const r=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),material);
- r.rotation.y=Math.PI/4;
- r.position.set(x,y,z);
- r.scale.set(w*.78,.75,d*.78);
- r.castShadow=true;parent.add(r);
-}
-const doors = [];
+const grass=material(0x579b50);
+const road=material(0x343a46);
+const concrete=material(0xb7b9bd);
+const glass=material(0x83cfea,.18,.3);
+const wood=material(0x805034);
+const dark=material(0x293449);
 
-function house(x,z,w=11,d=10,h=7,color=wallColors[0],style=0){
+function cube(parent,x,y,z,w,h,d,mat){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// CITY GROUND
+cube(scene,0,-.8,0,240,1.4,240,grass);
+cube(scene,0,-.05,0,16,.15,220,road);
+cube(scene,0,-.05,0,220,.15,16,road);
+
+for(let z=-100;z<100;z+=12){
+ cube(scene,0,.04,z,.18,.04,5,material(0xf3e5b8));
+}
+
+for(let x=-100;x<100;x+=12){
+ cube(scene,x,.04,0,5,.04,.18,material(0xf3e5b8));
+}
+
+// STREETLIGHTS
+function streetlight(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+ const metal=material(0x303b4b,.4,.6);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,6,12),metal);
+ pole.position.y=3;
+ g.add(pole);
+ cube(g,.6,5.8,0,1.4,.14,.16,metal);
+ const lamp=new THREE.PointLight(0xffe8b0,1,12);
+ lamp.position.set(1.2,5.7,0);
+ g.add(lamp);
+}
+
+// TREES
+function tree(x,z,s=1){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(s);
+ scene.add(g);
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.2,.4,3,9),wood);
+ trunk.position.y=1.5;
+ trunk.castShadow=true;
+ g.add(trunk);
+
+ const colors=[0x287747,0x348b50,0x4a9c59];
+ for(let i=0;i<3;i++){
+  const leaves=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(1.8,2),
+   material(colors[i]));
+  leaves.position.set((i-1)*.4,3.2+i*.7,0);
+  leaves.scale.set(1,1.2,1);
+  leaves.castShadow=true;
+  g.add(leaves);
+ }
+}
+
+// HOUSES WITH ACTUAL DOOR OPENINGS
+const doors=[];
+
+function house(x,z,w=12,d=11,h=7,color=0xe5bd91){
  const g=new THREE.Group();
  g.position.set(x,0,z);
  scene.add(g);
 
- const wall=mat(color);
- const roofMat=roofMats[style%3];
+ const wall=material(color);
+ const roofmat=material(0x59424a);
 
- cube(g,0,h/2,0,w,h,d,wall);
- cube(g,0,h+.12,0,w+.5,.25,d+.5,dark);
- roof(g,0,h+.9,0,w+1,d+1,roofMat);
+ // Interior floor
+ cube(g,0,.1,0,w-.3,.2,d-.3,material(0xb5a18a));
 
- for(let xx of [-w*.3,w*.3]){
-  cube(g,xx,h*.62,d/2+.06,2.1,2.1,.16,dark);
-  cube(g,xx,h*.62,d/2+.16,1.75,1.75,.08,glass);
-  cube(g,xx,h*.62,d/2+.22,.09,1.8,.08,mat(0xf3e4ce));
-  cube(g,xx,h*.62,d/2+.22,1.8,.09,.08,mat(0xf3e4ce));
-  cube(g,xx,h*.62,d/2+.3,2.4,.12,.45,mat(0xddd0ba));
+ // Back wall
+ cube(g,0,h/2,-d/2,w,h,.35,wall);
+
+ // Side walls
+ cube(g,-w/2,h/2,0,.35,h,d,wall);
+ cube(g,w/2,h/2,0,.35,h,d,wall);
+
+ // Front wall sections, leaving a door gap
+ cube(g,-w*.3,h/2,d/2,w*.4,h,.35,wall);
+ cube(g,w*.3,h/2,d/2,w*.4,h,.35,wall);
+ cube(g,0,h-.5,d/2,w*.2,1,.35,wall);
+
+ // Roof
+ const roof=new THREE.Mesh(
+  new THREE.ConeGeometry(w*.83,2.5,4),
+  roofmat);
+ roof.rotation.y=Math.PI/4;
+ roof.position.set(0,h+1,0);
+ roof.scale.z=d/w;
+ roof.castShadow=true;
+ g.add(roof);
+
+ // Front windows
+ for(const xx of [-w*.3,w*.3]){
+  cube(g,xx,h*.6,d/2+.2,2,2,.12,dark);
+  cube(g,xx,h*.6,d/2+.28,1.7,1.7,.07,glass);
  }
 
- // Interactive hinged door
+ // Hinged door
  const hinge=new THREE.Group();
- hinge.position.set(-.75,0,d/2+.22);
+ hinge.position.set(-1,0,d/2+.2);
  g.add(hinge);
 
- const door=cube(hinge,.75,1.25,0,1.5,2.5,.18,wood);
- door.castShadow=true;
-
- cube(g,0,.18,d/2+.7,2.5,.35,1.1,sidewalk);
-
- for(let zz of [-d*.25,d*.25]){
-  cube(g,w/2+.08,h*.6,zz,.14,1.8,1.8,dark);
-  cube(g,w/2+.16,h*.6,zz,.08,1.5,1.5,glass);
- }
+ cube(hinge,.5,1.2,0,1,2.4,.18,wood);
+ cube(hinge,.8,1.2,.12,.08,.08,.08,material(0xf2d47a));
 
  doors.push({
-  hinge:hinge,
+  hinge,
+  house:g,
   x:x,
-  z:z+d/2+.22,
-  opened:false,
-  angle:0
+  z:z+d/2+.2,
+  angle:0,
+  opened:false
  });
+
+ // Interior furniture
+ cube(g,-3,.8,-2,2,1.4,1.5,material(0x8b6046));
+ cube(g,3,.5,-2,2,.8,1.5,material(0x435c87));
+ cube(g,0,1.1,-4,2,2,.15,material(0x8a9da8));
+
+ // Porch
+ cube(g,0,.15,d/2+1,3,.3,2,concrete);
 
  return g;
 }
-function tree(x,z,s=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2.8,8),wood);
- trunk.position.y=1.4;trunk.castShadow=true;g.add(trunk);
- const leaves=[0x277b4a,0x348b51,0x4c9d54];
- for(let i=0;i<3;i++){
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8-i*.2,1),mat(leaves[i]));
-  crown.position.set((i-1)*.5,3.1+i*.75,0);crown.scale.set(1,1.2,1);
-  crown.castShadow=true;g.add(crown);
- }
-}
-function streetlight(x,z){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const metal=mat(0x303c4a,.35,.7);
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,6,10),metal);
- pole.position.y=3;g.add(pole);
- cube(g,.6,5.9,0,1.4,.13,.15,metal);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0xffe8a0));
- lamp.position.set(1.2,5.8,0);g.add(lamp);
-}
-function makeCity(){
- ground();
- // Main neighbourhood
- house(-23,-22,12,11,8,0xe4b47c,0);
- house(23,-25,13,11,8,0xd8e0e7,1);
- house(-25,24,12,12,8,0xd68d78,2);
- house(25,25,13,12,8,0xb4c6d9,0);
- house(-43,-5,11,10,7,0xe9d7aa,1);
- house(43,5,11,10,7,0xd5b5d0,2);
- // Downtown skyline
- tower(-48,-48,12,12,29,0x718ba6);
- tower(-29,-52,13,12,39,0x8b9caf);
- tower(0,-55,15,14,48,0x667e9d);
- tower(28,-53,13,12,35,0x9a8aa9);
- tower(49,-45,12,12,25,0x789aab);
- // balconies and rooftop details
- for(let x of [-48,-29,0,28,49]){
-  cube(scene,x,18,-48,2,.5,2,mat(0x39485c));
- }
- // Trees and lights along streets
- for(let z=-85;z<=85;z+=17){
-  tree(-12,z,.9);tree(12,z,.9);
-  streetlight(-9,z+5);streetlight(9,z-4);
- }
- for(let x=-85;x<=85;x+=18){
-  tree(x,-12,.8);tree(x,12,.8);
- }
- // Hills in the distance
- for(let i=0;i<18;i++){
-  const a=i/18*Math.PI*2;
-  const hill=new THREE.Mesh(new THREE.ConeGeometry(15+Math.random()*10,12+Math.random()*12,7),mat(0x648b69));
-  hill.position.set(Math.cos(a)*105,3,Math.sin(a)*105);
-  hill.castShadow=true;scene.add(hill);
- }
-}
-makeCity();
 
-// Player character
+// NEIGHBOURHOOD
+house(-25,-22,12,11,7,0xe7b783);
+house(25,-25,13,11,8,0xd7e0e8);
+house(-25,25,12,12,8,0xd58d78);
+house(25,25,13,12,8,0xb4c6d9);
+house(-45,-5,12,11,7,0xe9d7aa);
+house(45,5,12,11,7,0xd5b5d0);
+
+// CITY TOWERS
+function tower(x,z,w,d,h,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ cube(g,0,h/2,0,w,h,d,material(color));
+
+ for(let y=3;y<h-1;y+=3.5){
+  for(let xx=-w/2+1.2;xx<w/2;xx+=2.4){
+   cube(g,xx,y,d/2+.1,1.5,1.8,.1,dark);
+   cube(g,xx,y,d/2+.17,1.25,1.55,.06,glass);
+  }
+ }
+
+ cube(g,0,h+.2,0,w+.5,.4,d+.5,dark);
+}
+
+tower(-50,-50,13,12,30,0x738ba5);
+tower(-30,-55,13,12,40,0x899cae);
+tower(0,-58,16,14,48,0x627b9b);
+tower(30,-53,13,12,35,0x9587a7);
+tower(50,-45,12,12,25,0x7899aa);
+
+// STREET SCENERY
+for(let z=-85;z<=85;z+=17){
+ tree(-12,z,.9);
+ tree(12,z,.9);
+ streetlight(-9,z+5);
+ streetlight(9,z-4);
+}
+
+for(let x=-85;x<=85;x+=18){
+ tree(x,-12,.8);
+ tree(x,12,.8);
+}
+
+// PLAYER
 const player=new THREE.Group();
 scene.add(player);
-const skin=mat(0xc98f68),shirt=mat(0x6c50d9),pants=mat(0x273b69),boots=mat(0x202b3a);
-cube(player,0,1.45,0,.9,1.15,.48,shirt);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.36,20,16),skin);
-head.position.y=2.25;head.castShadow=true;player.add(head);
-cube(player,0,2.05,.03,.55,.13,.55,mat(0x252b3b));
-for(let x of [-.25,.25]){
+
+const skin=material(0xc98f68);
+const shirt=material(0x6550d9);
+const pants=material(0x263c68);
+const boots=material(0x202b3a);
+
+cube(player,0,1.4,0,.9,1.15,.48,shirt);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.36,24,20),skin);
+head.position.y=2.25;
+player.add(head);
+
+for(const x of [-.25,.25]){
  cube(player,x,.62,0,.34,1.1,.4,pants);
  cube(player,x,.12,.1,.38,.24,.55,boots);
- cube(player,x,1.48,0,.27,.95,.3,shirt);
+ cube(player,x,1.45,0,.27,.9,.3,shirt);
 }
+
 player.position.set(0,0,32);
 
-let yaw=0,pitch=.2,thirdPerson=true,playing=false,paused=false;
-let velocityY=0,onGround=true;
+// GAME CONTROLS
 const keys={};
-const clock=new THREE.Clock();
-const cameraOffset=new THREE.Vector3();
-const lookTarget=new THREE.Vector3();
-const screen=document.getElementById("screen");
-const message=document.getElementById("message");
+let yaw=0,pitch=.15;
+let thirdPerson=true;
+let playing=false;
+let paused=false;
+let velocityY=0;
+let onGround=true;
 
-function updateCamera(){
- const distance=thirdPerson?7:.15;
- const height=thirdPerson?3.1:2.1;
- const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+const clock=new THREE.Clock();
+const screen=document.getElementById("screen");
+const prompt=document.getElementById("prompt");
+
+function cameraUpdate(){
+ const distance=thirdPerson?7:.1;
+ const height=thirdPerson?3.2:2.2;
+
  camera.position.set(
-  player.position.x-dir.x*distance,
-  player.position.y+height+Math.sin(pitch)*4,
-  player.position.z-dir.z*distance
+  player.position.x+Math.sin(yaw)*distance,
+  player.position.y+height+Math.sin(pitch)*3,
+  player.position.z+Math.cos(yaw)*distance
  );
- lookTarget.set(player.position.x,player.position.y+1.7,player.position.z);
- camera.lookAt(lookTarget);
+
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.7,
+  player.position.z
+ );
 }
+
 document.getElementById("play").onclick=()=>{
- playing=true;paused=false;screen.style.display="none";
- renderer.domElement.requestPointerLock?.();
- message.textContent="Explore the city!";
+ playing=true;
+ paused=false;
+ screen.style.display="none";
+ renderer.domElement.requestPointerLock();
 };
+
 document.addEventListener("pointerlockchange",()=>{
  if(document.pointerLockElement!==renderer.domElement&&playing){
-  paused=true;screen.style.display="flex";
+  paused=true;
+  screen.style.display="flex";
   document.querySelector("h1").textContent="PAUSED";
-  document.querySelector(".panel p").textContent="Click RESUME to continue exploring NEXORA CITY.";
+  document.querySelector(".panel p").textContent="Your city adventure is paused.";
   document.getElementById("play").textContent="RESUME";
  }
 });
+
 document.addEventListener("mousemove",e=>{
  if(document.pointerLockElement===renderer.domElement){
   yaw-=e.movementX*.0025;
-  pitch=Math.max(-.35,Math.min(.65,pitch-e.movementY*.002));
+  pitch=THREE.MathUtils.clamp(
+   pitch-e.movementY*.002,-.5,.6);
  }
 });
+
 document.addEventListener("keydown",e=>{
  keys[e.code]=true;
- if(e.code==="KeyV"){thirdPerson=!thirdPerson;}
+
  if(e.code==="Space")e.preventDefault();
-});
-document.addEventListener("keyup",e=>keys[e.code]=false);
-document.addEventListener("keydown",e=>{
- if(e.code==="Escape"&&playing){
-  paused=true;
+
+ if(e.code==="KeyV"){
+  thirdPerson=!thirdPerson;
+ }
+
+ if(e.code==="KeyE"&&!e.repeat&&playing&&!paused){
+  let nearest=null;
+  let distance=4;
+
+  for(const door of doors){
+   const d=Math.hypot(
+    player.position.x-door.x,
+    player.position.z-door.z);
+
+   if(d<distance){
+    nearest=door;
+    distance=d;
+   }
+  }
+
+  if(nearest){
+   nearest.opened=!nearest.opened;
+  }
  }
 });
-document.getElementById("play").addEventListener("click",()=>{
- document.querySelector("h1").textContent="NEXORA CITY";
- document.querySelector(".panel p").textContent="Explore a new 3D world. Discover the city, explore the buildings and get ready for your next adventure.";
- document.getElementById("play").textContent="PLAY NOW";
+
+document.addEventListener("keyup",e=>{
+ keys[e.code]=false;
 });
+
 function animate(){
  requestAnimationFrame(animate);
+
  const dt=Math.min(clock.getDelta(),.04);
+
  if(playing&&!paused){
-  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+
+  const forward=new THREE.Vector3(
+   -Math.sin(yaw),0,-Math.cos(yaw));
+
+  const right=new THREE.Vector3(
+   Math.cos(yaw),0,-Math.sin(yaw));
+
   const move=new THREE.Vector3();
+
   if(keys.KeyW)move.add(forward);
   if(keys.KeyS)move.sub(forward);
   if(keys.KeyD)move.add(right);
   if(keys.KeyA)move.sub(right);
+
   if(move.length()>0){
    move.normalize();
-   player.position.addScaledVector(move,12*dt);
+   player.position.addScaledVector(move,10*dt);
    player.rotation.y=Math.atan2(move.x,move.z);
   }
-  if(keys.Space&&onGround){velocityY=8;onGround=false;}
+
+  if(keys.Space&&onGround){
+   velocityY=8;
+   onGround=false;
+  }
+
   velocityY-=22*dt;
   player.position.y+=velocityY*dt;
-  if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true;}
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);
-  updateCamera();
+
+  if(player.position.y<=0){
+   player.position.y=0;
+   velocityY=0;
+   onGround=true;
+  }
+
+  player.position.x=THREE.MathUtils.clamp(
+   player.position.x,-100,100);
+  player.position.z=THREE.MathUtils.clamp(
+   player.position.z,-100,100);
+
+  let nearby=false;
+
+  for(const door of doors){
+   const d=Math.hypot(
+    player.position.x-door.x,
+    player.position.z-door.z);
+
+   if(d<4)nearby=true;
+
+   const target=door.opened?-Math.PI/2:0;
+   door.angle=THREE.MathUtils.lerp(
+    door.angle,target,Math.min(1,dt*5));
+
+   door.hinge.rotation.y=door.angle;
+  }
+
+  prompt.textContent=nearby?
+   "Press E to open or close the door":
+   "Explore NEXORA CITY";
+
+  cameraUpdate();
  }
+
  renderer.render(scene,camera);
 }
-updateCamera();
+
+cameraUpdate();
 animate();
 
 addEventListener("resize",()=>{
