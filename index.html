@@ -1,1 +1,232 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAYNEXORA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090821;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:22px;background:#171044;
+ border-bottom:2px solid #854dff;
+}
+h1{color:#b58aff;font-size:38px;margin:5px}
+h2{color:#b58aff}
+main{max-width:900px;margin:auto;padding:20px}
+.card{
+ background:linear-gradient(135deg,#21135b,#102c61);
+ border:1px solid #855cff;border-radius:18px;
+ padding:20px;margin:20px 0;
+}
+button{
+ background:#793dff;color:white;border:0;
+ border-radius:12px;padding:13px 22px;
+ margin:5px;font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+button:hover{background:#a36aff}
+canvas{
+ width:100%;max-width:700px;height:auto;
+ border:2px solid #8e5aff;border-radius:14px;
+ background:#171044;touch-action:none;
+}
+.controls{margin:12px}
+.small{color:#c8c2ed}
+</style>
+</head>
+<body>
+<header>
+<h1>💜 PLAYNEXORA</h1>
+<p>YOUR WORLD. YOUR GAMES.</p>
+</header>
+<main>
+<div class="card">
+<h2>🌌 NEXORA SKY OBBY</h2>
+<p>Jump across the floating platforms and reach the finish!</p>
+<p id="score">💎 Coins: 0</p>
+<canvas id="game" width="700" height="400"></canvas>
+<div class="controls">
+<button id="left">⬅ LEFT</button>
+<button id="jump">⬆ JUMP</button>
+<button id="right">RIGHT ➡</button>
+</div>
+<p id="message">Ready? Let's play!</p>
+<button id="restart">RESTART GAME</button>
+</div>
+<div class="card">
+<h2>🎮 MORE NEXORA GAMES</h2>
+<p>Hide & Seek • Tag • Dance Battle</p>
+<p class="small">More games coming soon!</p>
+</div>
+</main>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("score");
+const message=document.getElementById("message");
+
+let player,platforms,coins,score,keys,gameOver,camera;
+function reset(){
+ player={x:65,y:285,w:34,h:58,vy:0,onGround:false};
+ platforms=[
+ {x:0,y:355,w:220,h:45},
+ {x:260,y:315,w:120,h:20},
+ {x:430,y:265,w:120,h:20},
+ {x:600,y:215,w:120,h:20},
+ {x:780,y:275,w:130,h:20},
+ {x:980,y:225,w:140,h:20},
+ {x:1190,y:175,w:170,h:20}
+ ];
+ coins=[
+ {x:310,y:280,got:false},
+ {x:480,y:230,got:false},
+ {x:650,y:180,got:false},
+ {x:830,y:240,got:false},
+ {x:1040,y:190,got:false},
+ {x:1250,y:140,got:false}
+ ];
+ score=0;keys={};gameOver=false;camera=0;
+ scoreText.textContent="💎 Coins: 0";
+ message.textContent="Reach the finish line!";
+}
+reset();
+
+function drawCharacter(){
+ // Fully covered original NEXORA avatar
+ ctx.fillStyle="#19234e";
+ ctx.fillRect(player.x+4,player.y+35,12,23);
+ ctx.fillRect(player.x+19,player.y+35,12,23);
+ ctx.fillStyle="#00dfff";
+ ctx.fillRect(player.x+2,player.y+53,16,5);
+ ctx.fillRect(player.x+18,player.y+53,16,5);
+ ctx.fillStyle="#893dff";
+ ctx.fillRect(player.x,player.y+15,34,25);
+ ctx.fillRect(player.x-5,player.y+18,7,22);
+ ctx.fillRect(player.x+32,player.y+18,7,22);
+ ctx.fillStyle="#d99b76";
+ ctx.fillRect(player.x+7,player.y,21,19);
+ ctx.fillStyle="#893dff";
+ ctx.fillRect(player.x+5,player.y-3,25,8);
+ ctx.fillStyle="#171044";
+ ctx.fillRect(player.x+12,player.y+8,3,3);
+ ctx.fillRect(player.x+21,player.y+8,3,3);
+}
+
+function update(){
+ if(gameOver)return;
+ if(keys.left)player.x-=4;
+ if(keys.right)player.x+=4;
+ player.x=Math.max(0,Math.min(665,player.x));
+
+ player.vy+=0.55;
+ let oldY=player.y;
+ player.y+=player.vy;
+ player.onGround=false;
+
+ for(const p of platforms){
+  if(player.vy>=0 &&
+   oldY+player.h<=p.y+5 &&
+   player.y+player.h>=p.y &&
+   player.x+player.w>p.x-camera &&
+   player.x<p.x-camera+p.w){
+    player.y=p.y-player.h;
+    player.vy=0;
+    player.onGround=true;
+  }
+ }
+ if(player.y>430){
+  gameOver=true;
+  message.textContent="Oops! Press RESTART to try again.";
+ }
+ if(player.x>665){
+  if(camera<650)camera+=4;
+  else{
+   gameOver=true;
+   message.textContent="🏆 YOU WON! Amazing job!";
+  }
+ }
+ for(const c of coins){
+  if(!c.got &&
+   Math.abs(player.x+17-(c.x-camera))<24 &&
+   Math.abs(player.y+25-c.y)<30){
+    c.got=true;score++;
+    scoreText.textContent="💎 Coins: "+score;
+  }
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,700,400);
+ ctx.fillStyle="#171044";
+ ctx.fillRect(0,0,700,400);
+
+ for(let i=0;i<18;i++){
+  ctx.fillStyle="#ffffff";
+  ctx.globalAlpha=.4;
+  ctx.fillRect((i*83-camera*.15)%700,30+(i*47)%150,3,3);
+ }
+ ctx.globalAlpha=1;
+
+ for(const p of platforms){
+  let x=p.x-camera;
+  if(x+p.w<0||x>700)continue;
+  ctx.fillStyle="#783dff";
+  ctx.fillRect(x,p.y,p.w,p.h);
+  ctx.fillStyle="#00dfff";
+  ctx.fillRect(x,p.y,p.w,5);
+ }
+ for(const c of coins){
+  if(c.got)continue;
+  ctx.fillStyle="#ffd700";
+  ctx.beginPath();
+  ctx.arc(c.x-camera,c.y,10,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="#fff1a0";
+  ctx.stroke();
+ }
+ drawCharacter();
+ if(gameOver){
+  ctx.fillStyle="rgba(0,0,0,.5)";
+  ctx.fillRect(0,0,700,400);
+  ctx.fillStyle="white";
+  ctx.font="bold 30px Arial";
+  ctx.fillText(message.textContent.includes("WON")?"YOU WON!":"TRY AGAIN",230,190);
+ }
+}
+
+function loop(){
+ update();draw();requestAnimationFrame(loop);
+}
+loop();
+
+function jump(){
+ if(player.onGround&&!gameOver){
+  player.vy=-12;
+  player.onGround=false;
+ }
+}
+document.getElementById("jump").onclick=jump;
+document.getElementById("left").onpointerdown=()=>keys.left=true;
+document.getElementById("left").onpointerup=()=>keys.left=false;
+document.getElementById("left").onpointerleave=()=>keys.left=false;
+document.getElementById("right").onpointerdown=()=>keys.right=true;
+document.getElementById("right").onpointerup=()=>keys.right=false;
+document.getElementById("right").onpointerleave=()=>keys.right=false;
+document.getElementById("restart").onclick=reset;
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.code==="Space"||e.key==="ArrowUp")jump();
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
+</script>
+</body>
+</html>
