@@ -1,349 +1,302 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLAYNEXORA - 3D Obby</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAYNEXORA - NEXORA CITY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#10152e;font-family:Arial;color:white}
-#hud{position:fixed;top:15px;left:15px;z-index:3;pointer-events:none}
-#logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#c7a5ff}
-#stats{margin-top:9px;background:#17152dcc;border:1px solid #8064d8;padding:12px 16px;border-radius:13px;line-height:1.8}
-#controls{position:fixed;bottom:15px;left:15px;background:#17152dcc;padding:12px;border-radius:10px;font-size:13px;z-index:3}
-#screen{position:fixed;inset:0;z-index:5;background:#090b1dcc;display:flex;align-items:center;justify-content:center;text-align:center}
-.panel{background:#191735;border:1px solid #8564e8;border-radius:22px;padding:30px;width:min(440px,90%);box-shadow:0 0 50px #6544d855}
-h1{color:#c5a3ff;margin:0 0 12px;font-size:34px}
-button{border:0;border-radius:12px;padding:14px 26px;background:linear-gradient(100deg,#7545e7,#168ee9);color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:12px}
-button:hover{filter:brightness(1.2)}
-#message{color:#d5d0ed;line-height:1.6}
+body{margin:0;overflow:hidden;background:#10152b;font-family:Arial,sans-serif;color:white}
+#hud{position:fixed;top:18px;left:18px;z-index:5;background:#11182dcc;border:1px solid #8272ff;border-radius:14px;padding:13px 18px}
+#hud strong{font-size:20px;color:#b6a5ff}
+#help{font-size:12px;color:#d8d8ef;margin-top:7px;line-height:1.6}
+#screen{position:fixed;inset:0;z-index:10;background:linear-gradient(135deg,#10152beF,#30216beF);display:flex;align-items:center;justify-content:center;text-align:center}
+.panel{padding:35px;max-width:520px}
+h1{font-size:clamp(42px,8vw,76px);margin:0;color:#a995ff;text-shadow:0 0 25px #765bff}
+.panel p{color:#e2e1ff;line-height:1.6}
+button{background:linear-gradient(120deg,#7455ff,#18a7ed);border:0;border-radius:12px;color:white;font-size:18px;font-weight:bold;padding:15px 35px;cursor:pointer}
+#message{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:4;color:white;background:#11182dcc;padding:10px 18px;border-radius:12px;font-size:13px}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
 </head>
 <body>
 <div id="hud">
- <div id="logo">PLAYNEXORA</div>
- <div id="stats">
-  <div id="world">NEXORA CITY</div>
-  <div id="level">LEVEL 1 / 5</div>
-  <div id="coins">🪙 0 COINS</div>
- </div>
+<strong>PLAYNEXORA</strong><br>
+NEXORA CITY
+<div id="help">WASD: Move · SPACE: Jump<br>Mouse: Look · V: Camera · ESC: Pause</div>
 </div>
-<div id="controls">WASD: Move · SPACE: Jump · V: Camera · ESC: Pause · Mouse: Look</div>
+<div id="message">Explore NEXORA CITY</div>
 <div id="screen">
- <div class="panel">
-  <h1>PLAYNEXORA</h1>
-  <p id="message">YOUR WORLD. YOUR GAMES.<br><br>Welcome to NEXORA CITY!<br>Ready for the 3D adventure?</p>
-  <button id="play">PLAY NOW</button>
- </div>
+<div class="panel">
+<h1>NEXORA CITY</h1>
+<p>Explore a new 3D world. Discover the city, explore the buildings and get ready for your next adventure.</p>
+<button id="play">PLAY NOW</button>
+</div>
 </div>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
 <script type="module">
 import * as THREE from "three";
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8bc8ff);
-scene.fog=new THREE.Fog(0x8bc8ff,45,130);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91c9f4);
+scene.fog = new THREE.Fog(0x91c9f4,65,190);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xdceaff,0x526080,2));
-const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(-15,25,12);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x536044,2));
+const sun=new THREE.DirectionalLight(0xfff0d5,3);
+sun.position.set(-35,65,30);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-100;
+sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;
+sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
-const mats={
- grass:new THREE.MeshStandardMaterial({color:0x48b879,roughness:1}),
- dirt:new THREE.MeshStandardMaterial({color:0x7651a0,roughness:1}),
- stone:new THREE.MeshStandardMaterial({color:0x8c91bd,roughness:.8}),
- purple:new THREE.MeshStandardMaterial({color:0x7650ed,roughness:.55}),
- blue:new THREE.MeshStandardMaterial({color:0x29b9ed,roughness:.5}),
- gold:new THREE.MeshStandardMaterial({color:0xffd34e,emissive:0x654000}),
- bark:new THREE.MeshStandardMaterial({color:0x75452e}),
- leaf:new THREE.MeshStandardMaterial({color:0x238b67}),
- white:new THREE.MeshStandardMaterial({color:0xffffff})
-};
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const grass=mat(0x579b50),road=mat(0x303844),sidewalk=mat(0xb6b8bd);
+const wallColors=[0xe5b982,0xe9e4d6,0x9bb8ca,0xd98d72,0xb9a5d8,0xd9d28d];
+const dark=mat(0x293449),glass= new THREE.MeshStandardMaterial({color:0x8ed9f5,roughness:.18,metalness:.25});
+const wood=mat(0x71472e),roofMats=[mat(0x493d4a),mat(0x74483d),mat(0x384b5a)];
+const boxGeo=new THREE.BoxGeometry(1,1,1);
 
-function box(parent,x,y,z,w,h,d,mat){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
- parent.add(m);return m;
+function cube(parent,x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(boxGeo,material);
+ m.position.set(x,y,z);m.scale.set(w,h,d);
+ m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function sphere(parent,x,y,z,r,mat){
- const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);
- m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
-}
-function cylinder(parent,x,y,z,r1,r2,h,mat){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);
- m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
-}
-
-// Floating island scenery
-const island=new THREE.Group();
-scene.add(island);
-const islandTop=box(island,0,-.5,-5,25,1,38,mats.grass);
-const islandBottom=new THREE.Mesh(
- new THREE.CylinderGeometry(8,13,5,9,1),
- mats.dirt
-);
-islandBottom.position.set(0,-3.2,-5);
-islandBottom.scale.set(1,1,1.5);
-islandBottom.castShadow=true;
-island.add(islandBottom);
-
-// Distant floating islands
-for(let i=0;i<13;i++){
- const a=i/13*Math.PI*2;
- const x=Math.cos(a)*36,z=-8+Math.sin(a)*42;
- const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(5,1),mats.dirt);
- rock.position.set(x,-5,z);
- rock.scale.y=.7;scene.add(rock);
- sphere(scene,x,1,z,1.4,mats.blue);
-}
-
-// Decorative trees
-function tree(x,z,s=1){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);
- cylinder(g,0,1,0,.3,.4,2,mats.bark);
- sphere(g,0,2.5,0,1.3,mats.leaf);
- sphere(g,-.65,2.2,.15,.85,mats.leaf);
- sphere(g,.65,2.25,-.1,.9,mats.leaf);
-}
-tree(-8,-9,1.2);tree(8,-13,1.1);tree(-9,1,.9);
-tree(9,3,1.1);tree(-6,9,.8);tree(7,10,.9);
-
-// Small futuristic buildings in the distance
-for(let i=0;i<8;i++){
- const x=(i%4)*5-8,z=-18-Math.floor(i/4)*7;
- const h=3+(i%3)*2;
- const b=box(scene,x,h/2,z,3,h,3,mats.stone);
- box(scene,x,h+.08,z,3.1,.15,3.1,mats.blue);
- for(let y=1;y<h;y+=1.2){
-  box(scene,x-1.52,y,z, .08,.35,1.2,mats.gold);
-  box(scene,x+1.52,y,z, .08,.35,1.2,mats.gold);
+function ground(){
+ cube(scene,0,-.8,0,240,1.4,240,grass);
+ cube(scene,0,-.05,0,15,.2,220,road);
+ cube(scene,0,-.02,0,220,.15,15,road);
+ cube(scene,8,.02,0,2,.12,220,sidewalk);
+ cube(scene,-8,.02,0,2,.12,220,sidewalk);
+ cube(scene,0,.02,8,220,.12,2,sidewalk);
+ cube(scene,0,.02,-8,220,.12,2,sidewalk);
+ for(let z=-95;z<100;z+=12){
+  cube(scene,0,.08,z, .18,.04,5,mat(0xf3e7b4));
+ }
+ for(let x=-95;x<100;x+=12){
+  cube(scene,x,.08,0,5,.04,.18,mat(0xf3e7b4));
  }
 }
-
-// Glowing crystals
-for(let i=0;i<10;i++){
- const crystal=new THREE.Mesh(
-  new THREE.OctahedronGeometry(.65),
-  new THREE.MeshStandardMaterial({color:0x68eaff,emissive:0x176a99,metalness:.3,roughness:.2})
- );
- crystal.position.set((i%2?1:-1)*10,1.2,-18+i*3);
- crystal.scale.y=1.8;scene.add(crystal);
+function roof(parent,x,y,z,w,d,material){
+ const r=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),material);
+ r.rotation.y=Math.PI/4;
+ r.position.set(x,y,z);
+ r.scale.set(w*.78,.75,d*.78);
+ r.castShadow=true;parent.add(r);
 }
+function house(x,z,w=11,d=10,h=7,color=wallColors[0],style=0){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const wall=mat(color),roofMat=roofMats[style%3];
+ cube(g,0,h/2,0,w,h,d,wall);
+ cube(g,0,h+.12,0,w+.5,.25,d+.5,dark);
+ roof(g,0,h+.9,0,w+1,d+1,roofMat);
+ // Front windows and frames
+ for(let xx of [-w*.3,w*.3]){
+  cube(g,xx,h*.62,d/2+.06,2.1,2.1,.16,dark);
+  cube(g,xx,h*.62,d/2+.16,1.75,1.75,.08,glass);
+  cube(g,xx,h*.62,d/2+.22,.09,1.8,.08,mat(0xf3e4ce));
+  cube(g,xx,h*.62,d/2+.22,1.8,.09,.08,mat(0xf3e4ce));
+  cube(g,xx,h*.62,d/2+.3,2.4,.12,.45,mat(0xddd0ba));
+ }
+ // Door and steps
+ cube(g,0,1.25,d/2+.1,1.5,2.5,.18,wood);
+ cube(g,0,.18,d/2+.7,2.5,.35,1.1,sidewalk);
+ // Side windows
+ for(let zz of [-d*.25,d*.25]){
+  cube(g,w/2+.08,h*.6,zz,.14,1.8,1.8,dark);
+  cube(g,w/2+.16,h*.6,zz,.08,1.5,1.5,glass);
+ }
+ // Porch supports and balcony
+ for(let xx of [-2.2,2.2])cube(g,xx,1.7,d/2+.8,.18,3.4,.18,mat(0xf1dfc6));
+ cube(g,0,3.4,d/2+.8,5,.2,.25,mat(0xf1dfc6));
+ return g;
+}
+function tower(x,z,w,d,h,color){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cube(g,0,h/2,0,w,h,d,mat(color));
+ for(let y=3;y<h-1;y+=3.5){
+  for(let xx=-w/2+1.1;xx<w/2;xx+=2.2){
+   cube(g,xx,y,d/2+.07,1.35,1.8,.12,dark);
+   cube(g,xx,y,d/2+.15,1.12,1.55,.06,glass);
+  }
+ }
+ cube(g,0,h+.2,0,w+.5,.4,d+.5,dark);
+ cube(g,0,h+.6,0,w*.6,.4,d*.6,mat(0x657b9a));
+ return g;
+}
+function tree(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2.8,8),wood);
+ trunk.position.y=1.4;trunk.castShadow=true;g.add(trunk);
+ const leaves=[0x277b4a,0x348b51,0x4c9d54];
+ for(let i=0;i<3;i++){
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8-i*.2,1),mat(leaves[i]));
+  crown.position.set((i-1)*.5,3.1+i*.75,0);crown.scale.set(1,1.2,1);
+  crown.castShadow=true;g.add(crown);
+ }
+}
+function streetlight(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const metal=mat(0x303c4a,.35,.7);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,6,10),metal);
+ pole.position.y=3;g.add(pole);
+ cube(g,.6,5.9,0,1.4,.13,.15,metal);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),mat(0xffe8a0));
+ lamp.position.set(1.2,5.8,0);g.add(lamp);
+}
+function makeCity(){
+ ground();
+ // Main neighbourhood
+ house(-23,-22,12,11,8,0xe4b47c,0);
+ house(23,-25,13,11,8,0xd8e0e7,1);
+ house(-25,24,12,12,8,0xd68d78,2);
+ house(25,25,13,12,8,0xb4c6d9,0);
+ house(-43,-5,11,10,7,0xe9d7aa,1);
+ house(43,5,11,10,7,0xd5b5d0,2);
+ // Downtown skyline
+ tower(-48,-48,12,12,29,0x718ba6);
+ tower(-29,-52,13,12,39,0x8b9caf);
+ tower(0,-55,15,14,48,0x667e9d);
+ tower(28,-53,13,12,35,0x9a8aa9);
+ tower(49,-45,12,12,25,0x789aab);
+ // balconies and rooftop details
+ for(let x of [-48,-29,0,28,49]){
+  cube(scene,x,18,-48,2,.5,2,mat(0x39485c));
+ }
+ // Trees and lights along streets
+ for(let z=-85;z<=85;z+=17){
+  tree(-12,z,.9);tree(12,z,.9);
+  streetlight(-9,z+5);streetlight(9,z-4);
+ }
+ for(let x=-85;x<=85;x+=18){
+  tree(x,-12,.8);tree(x,12,.8);
+ }
+ // Hills in the distance
+ for(let i=0;i<18;i++){
+  const a=i/18*Math.PI*2;
+  const hill=new THREE.Mesh(new THREE.ConeGeometry(15+Math.random()*10,12+Math.random()*12,7),mat(0x648b69));
+  hill.position.set(Math.cos(a)*105,3,Math.sin(a)*105);
+  hill.castShadow=true;scene.add(hill);
+ }
+}
+makeCity();
 
+// Player character
 const player=new THREE.Group();
 scene.add(player);
-const body=new THREE.Group();player.add(body);
+const skin=mat(0xc98f68),shirt=mat(0x6c50d9),pants=mat(0x273b69),boots=mat(0x202b3a);
+cube(player,0,1.45,0,.9,1.15,.48,shirt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,20,16),skin);
+head.position.y=2.25;head.castShadow=true;player.add(head);
+cube(player,0,2.05,.03,.55,.13,.55,mat(0x252b3b));
+for(let x of [-.25,.25]){
+ cube(player,x,.62,0,.34,1.1,.4,pants);
+ cube(player,x,.12,.1,.38,.24,.55,boots);
+ cube(player,x,1.48,0,.27,.95,.3,shirt);
+}
+player.position.set(0,0,32);
 
-// Original fully covered game character
-const skin=new THREE.MeshStandardMaterial({color:0xf1bd99});
-const jacket=new THREE.MeshStandardMaterial({color:0x7149dc,roughness:.65});
-const pants=new THREE.MeshStandardMaterial({color:0x252e54});
-const shoes=new THREE.MeshStandardMaterial({color:0x27c8e9});
-const dark=new THREE.MeshStandardMaterial({color:0x20203a});
-
-sphere(body,0,1.95,0,.38,skin);
-box(body,0,1.55,0,.73,.78,.42,jacket);
-box(body,0,2.29,-.02,.72,.15,.68,dark);
-box(body,-.43,1.56,0,.23,.72,.28,jacket);
-box(body,.43,1.56,0,.23,.72,.28,jacket);
-box(body,-.2,.78,0,.29,.75,.34,pants);
-box(body,.2,.78,0,.29,.75,.34,pants);
-box(body,-.2,.37,.1,.38,.2,.52,shoes);
-box(body,.2,.37,.1,.38,.2,.52,shoes);
-box(body,0,1.55,.22,.28,.13,.04,shoes);
-
-// Character backpack
-box(body,0,1.58,-.29,.42,.5,.18,dark);
-box(body,0,1.7,-.4,.25,.22,.08,shoes);
-
-const platforms=[];
-const collectibles=[];
-let finish=null,level=1,coins=0;
-let paused=true,started=false,firstPerson=false;
-let yaw=0,pitch=-.12,vy=0,grounded=false;
-let checkpoint=new THREE.Vector3(0,.1,8);
+let yaw=0,pitch=.2,thirdPerson=true,playing=false,paused=false;
+let velocityY=0,onGround=true;
 const keys={};
+const clock=new THREE.Clock();
+const cameraOffset=new THREE.Vector3();
+const lookTarget=new THREE.Vector3();
+const screen=document.getElementById("screen");
+const message=document.getElementById("message");
 
-function makePlatform(x,y,z,w,d,mat=mats.purple){
- const p=box(scene,x,y-.25,z,w,.5,d,mat);
- p.userData={x,y,z,w,d};
- platforms.push(p);return p;
-}
-function clearCourse(){
- for(const p of platforms)scene.remove(p);
- for(const c of collectibles)scene.remove(c);
- platforms.length=0;collectibles.length=0;
- if(finish)scene.remove(finish);
-}
-
-function makeCourse(){
- clearCourse();
- makePlatform(0,0,8,12,12,mats.grass);
- checkpoint.set(0,.1,8);
- const stage=level-1;
- let x=0,z=1;
- const colours=[mats.purple,mats.blue,mats.purple,mats.gold,mats.blue];
- for(let i=0;i<9;i++){
-  z-=4;
-  x+=(i%2===0?1:-1)*(1.5+stage*.15);
-  const w=Math.max(2.8,4.8-stage*.25);
-  const y=.25+i*.12;
-  makePlatform(x,y,z,w,3.4,colours[i%colours.length]);
-
-  // Platform edge lights
-  box(scene,x,y+.02,z-1.65,w,.08,.08,mats.gold);
-  box(scene,x,y+.02,z+1.65,w,.08,.08,mats.gold);
-
-  // Coin rings
-  if(i%2===0){
-   const c=new THREE.Mesh(
-    new THREE.TorusGeometry(.48,.13,12,28),
-    new THREE.MeshStandardMaterial({color:0xffd33f,emissive:0x996000,metalness:.5})
-   );
-   c.position.set(x,y+1.2,z);
-   scene.add(c);collectibles.push(c);
-  }
-  // Small obstacle pillars
-  if(i===2||i===5||i===7){
-   const pillar=box(scene,x+.7,y+.75,z, .65,1.5,.65,mats.blue);
-   pillar.material.emissive=new THREE.Color(0x102e66);
-  }
- }
- const endZ=z-5;
- makePlatform(x,.25+9*.12,endZ,9,8,mats.grass);
- finish=box(scene,x,1.8,endZ,2.3,3,2.3,mats.gold);
- player.position.set(0,.1,8);
- vy=0;grounded=false;
- document.getElementById("level").textContent="NEXORA CITY · LEVEL "+level+" / 5";
- document.getElementById("coins").textContent="🪙 "+coins+" COINS";
-}
-
-function show(title,msg,button){
- paused=true;
- document.exitPointerLock?.();
- document.getElementById("screen").style.display="flex";
- document.querySelector("h1").textContent=title;
- document.getElementById("message").innerHTML=msg;
- document.getElementById("play").textContent=button;
-}
-function start(){
- document.getElementById("screen").style.display="none";
- paused=false;started=true;
- renderer.domElement.requestPointerLock?.();
+function updateCamera(){
+ const distance=thirdPerson?7:.15;
+ const height=thirdPerson?3.1:2.1;
+ const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+ camera.position.set(
+  player.position.x-dir.x*distance,
+  player.position.y+height+Math.sin(pitch)*4,
+  player.position.z-dir.z*distance
+ );
+ lookTarget.set(player.position.x,player.position.y+1.7,player.position.z);
+ camera.lookAt(lookTarget);
 }
 document.getElementById("play").onclick=()=>{
- if(!started)makeCourse();
- start();
+ playing=true;paused=false;screen.style.display="none";
+ renderer.domElement.requestPointerLock?.();
+ message.textContent="Explore the city!";
 };
 document.addEventListener("pointerlockchange",()=>{
- if(document.pointerLockElement!==renderer.domElement&&started&&!paused){
-  show("PAUSED","Your adventure is waiting!","RESUME");
+ if(document.pointerLockElement!==renderer.domElement&&playing){
+  paused=true;screen.style.display="flex";
+  document.querySelector("h1").textContent="PAUSED";
+  document.querySelector(".panel p").textContent="Click RESUME to continue exploring NEXORA CITY.";
+  document.getElementById("play").textContent="RESUME";
  }
 });
 document.addEventListener("mousemove",e=>{
- if(document.pointerLockElement===renderer.domElement&&!paused){
+ if(document.pointerLockElement===renderer.domElement){
   yaw-=e.movementX*.0025;
-  pitch-=e.movementY*.002;
-  pitch=Math.max(-.7,Math.min(.5,pitch));
+  pitch=Math.max(-.35,Math.min(.65,pitch-e.movementY*.002));
  }
 });
 document.addEventListener("keydown",e=>{
  keys[e.code]=true;
+ if(e.code==="KeyV"){thirdPerson=!thirdPerson;}
  if(e.code==="Space")e.preventDefault();
- if(e.code==="KeyV")firstPerson=!firstPerson;
- if(e.code==="Escape"&&started&&!paused)show("PAUSED","Take a break. Your progress is safe.","RESUME");
 });
 document.addEventListener("keyup",e=>keys[e.code]=false);
-
-function update(dt){
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- const move=new THREE.Vector3();
- if(keys.KeyW||keys.ArrowUp)move.add(forward);
- if(keys.KeyS||keys.ArrowDown)move.sub(forward);
- if(keys.KeyA||keys.ArrowLeft)move.sub(right);
- if(keys.KeyD||keys.ArrowRight)move.add(right);
- if(move.lengthSq()>0){
-  move.normalize();
-  player.position.x+=move.x*8*dt;
-  player.position.z+=move.z*8*dt;
-  body.rotation.y=Math.atan2(move.x,move.z);
+document.addEventListener("keydown",e=>{
+ if(e.code==="Escape"&&playing){
+  paused=true;
  }
- const oldY=player.position.y;
- if(keys.Space&&grounded){vy=10;grounded=false;}
- vy-=24*dt;
- player.position.y+=vy*dt;
- grounded=false;
-
- for(const p of platforms){
-  const d=p.userData;
-  if(player.position.x>d.x-d.w/2+.1&&player.position.x<d.x+d.w/2-.1&&
-     player.position.z>d.z-d.d/2+.1&&player.position.z<d.z+d.d/2-.1&&
-     vy<=0&&oldY>=d.y&&player.position.y<=d.y){
-    player.position.y=d.y;vy=0;grounded=true;
-  }
- }
- if(player.position.y<-12)player.position.copy(checkpoint);
-
- for(const c of collectibles){
-  c.rotation.y+=dt*2;
-  if(c.visible&&player.position.distanceTo(c.position)<1.5){
-   c.visible=false;coins++;
-   document.getElementById("coins").textContent="🪙 "+coins+" COINS";
-  }
- }
- if(finish&&player.position.distanceTo(finish.position)<2){
-  if(level<5){
-   level++;makeCourse();
-   show("LEVEL COMPLETE!","Great job! You unlocked the next City level.","NEXT LEVEL");
-  }else{
-   show("CITY CHAMPION!","You completed all five NEXORA CITY levels!<br>Coins earned: "+coins,"PLAY AGAIN");
-   started=false;level=1;
-  }
- }
-}
-
-function followCamera(){
- const target=player.position.clone();
- if(firstPerson){
-  target.y+=2;
-  camera.position.copy(target);
-  camera.rotation.order="YXZ";
-  camera.rotation.set(pitch,yaw,0);
- }else{
-  target.y+=1.5;
-  const offset=new THREE.Vector3(0,3.2,7.5);
-  offset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-  camera.position.copy(target).add(offset);
-  camera.lookAt(target);
- }
-}
-
-let previous=performance.now();
-function animate(now){
+});
+document.getElementById("play").addEventListener("click",()=>{
+ document.querySelector("h1").textContent="NEXORA CITY";
+ document.querySelector(".panel p").textContent="Explore a new 3D world. Discover the city, explore the buildings and get ready for your next adventure.";
+ document.getElementById("play").textContent="PLAY NOW";
+});
+function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min((now-previous)/1000,.04);previous=now;
- if(!paused)update(dt);
- followCamera();
+ const dt=Math.min(clock.getDelta(),.04);
+ if(playing&&!paused){
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const move=new THREE.Vector3();
+  if(keys.KeyW)move.add(forward);
+  if(keys.KeyS)move.sub(forward);
+  if(keys.KeyD)move.add(right);
+  if(keys.KeyA)move.sub(right);
+  if(move.length()>0){
+   move.normalize();
+   player.position.addScaledVector(move,12*dt);
+   player.rotation.y=Math.atan2(move.x,move.z);
+  }
+  if(keys.Space&&onGround){velocityY=8;onGround=false;}
+  velocityY-=22*dt;
+  player.position.y+=velocityY*dt;
+  if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true;}
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);
+  updateCamera();
+ }
  renderer.render(scene,camera);
 }
-requestAnimationFrame(animate);
+updateCamera();
+animate();
+
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
