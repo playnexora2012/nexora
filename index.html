@@ -7,226 +7,313 @@
 <title>PLAYNEXORA</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090821;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{
- padding:22px;background:#171044;
- border-bottom:2px solid #854dff;
-}
-h1{color:#b58aff;font-size:38px;margin:5px}
-h2{color:#b58aff}
-main{max-width:900px;margin:auto;padding:20px}
-.card{
- background:linear-gradient(135deg,#21135b,#102c61);
- border:1px solid #855cff;border-radius:18px;
- padding:20px;margin:20px 0;
-}
-button{
- background:#793dff;color:white;border:0;
- border-radius:12px;padding:13px 22px;
- margin:5px;font-size:16px;font-weight:bold;
- cursor:pointer;
-}
-button:hover{background:#a36aff}
-canvas{
- width:100%;max-width:700px;height:auto;
- border:2px solid #8e5aff;border-radius:14px;
- background:#171044;touch-action:none;
-}
-.controls{margin:12px}
-.small{color:#c8c2ed}
+body{margin:0;overflow:hidden;background:#08091b;color:white;font-family:Arial,sans-serif}
+#hud{position:fixed;top:14px;left:14px;z-index:5;pointer-events:none}
+#logo{font-size:24px;font-weight:900;letter-spacing:2px;color:#bba2ff}
+#info{margin-top:8px;background:#17152e;padding:10px 14px;border:1px solid #51418e;border-radius:12px;line-height:1.7}
+#help{position:fixed;bottom:14px;left:14px;background:#17152ecc;padding:10px 14px;border-radius:10px;font-size:13px;z-index:5}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#08091bdc;text-align:center}
+.panel{background:#17152e;border:1px solid #7659c9;border-radius:20px;padding:30px;max-width:440px;width:90%;box-shadow:0 0 45px #5435a955}
+h1{color:#c6a8ff;margin:0 0 10px}
+button{background:linear-gradient(90deg,#7045df,#258ce9);border:0;color:white;padding:13px 22px;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin:8px}
+button:hover{filter:brightness(1.2)}
+#message{color:#c7c3e7;line-height:1.5}
 </style>
 </head>
 <body>
-<header>
-<h1>💜 PLAYNEXORA</h1>
-<p>YOUR WORLD. YOUR GAMES.</p>
-</header>
-<main>
-<div class="card">
-<h2>🌌 NEXORA SKY OBBY</h2>
-<p>Jump across the floating platforms and reach the finish!</p>
-<p id="score">💎 Coins: 0</p>
-<canvas id="game" width="700" height="400"></canvas>
-<div class="controls">
-<button id="left">⬅ LEFT</button>
-<button id="jump">⬆ JUMP</button>
-<button id="right">RIGHT ➡</button>
+<div id="hud">
+  <div id="logo">PLAYNEXORA</div>
+  <div id="info">
+    <div id="world">NEXORA CITY</div>
+    <div id="level">LEVEL 1 / 15</div>
+    <div id="coins">🪙 Coins: 0</div>
+  </div>
 </div>
-<p id="message">Ready? Let's play!</p>
-<button id="restart">RESTART GAME</button>
-</div>
-<div class="card">
-<h2>🎮 MORE NEXORA GAMES</h2>
-<p>Hide & Seek • Tag • Dance Battle</p>
-<p class="small">More games coming soon!</p>
-</div>
-</main>
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const scoreText=document.getElementById("score");
-const message=document.getElementById("message");
+<div id="help">WASD: Move · SPACE: Jump · V: Camera · ESC: Pause · Mouse: Look</div>
 
-let player,platforms,coins,score,keys,gameOver,camera;
-function reset(){
- player={x:65,y:285,w:34,h:58,vy:0,onGround:false};
- platforms=[
- {x:0,y:355,w:220,h:45},
- {x:260,y:315,w:120,h:20},
- {x:430,y:265,w:120,h:20},
- {x:600,y:215,w:120,h:20},
- {x:780,y:275,w:130,h:20},
- {x:980,y:225,w:140,h:20},
- {x:1190,y:175,w:170,h:20}
- ];
- coins=[
- {x:310,y:280,got:false},
- {x:480,y:230,got:false},
- {x:650,y:180,got:false},
- {x:830,y:240,got:false},
- {x:1040,y:190,got:false},
- {x:1250,y:140,got:false}
- ];
- score=0;keys={};gameOver=false;camera=0;
- scoreText.textContent="💎 Coins: 0";
- message.textContent="Reach the finish line!";
-}
-reset();
+<div id="menu">
+  <div class="panel">
+    <h1>PLAYNEXORA</h1>
+    <p id="message">Your world. Your games.<br>Ready for the 3D Obby Challenge?</p>
+    <button id="start">PLAY NOW</button>
+  </div>
+</div>
 
-function drawCharacter(){
- // Fully covered original NEXORA avatar
- ctx.fillStyle="#19234e";
- ctx.fillRect(player.x+4,player.y+35,12,23);
- ctx.fillRect(player.x+19,player.y+35,12,23);
- ctx.fillStyle="#00dfff";
- ctx.fillRect(player.x+2,player.y+53,16,5);
- ctx.fillRect(player.x+18,player.y+53,16,5);
- ctx.fillStyle="#893dff";
- ctx.fillRect(player.x,player.y+15,34,25);
- ctx.fillRect(player.x-5,player.y+18,7,22);
- ctx.fillRect(player.x+32,player.y+18,7,22);
- ctx.fillStyle="#d99b76";
- ctx.fillRect(player.x+7,player.y,21,19);
- ctx.fillStyle="#893dff";
- ctx.fillRect(player.x+5,player.y-3,25,8);
- ctx.fillStyle="#171044";
- ctx.fillRect(player.x+12,player.y+8,3,3);
- ctx.fillRect(player.x+21,player.y+8,3,3);
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x10102d);
+scene.fog=new THREE.Fog(0x10102d,35,100);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xb9caff,0x302044,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-8,18,8);
+sun.castShadow=true;
+scene.add(sun);
+
+const worlds=[
+ {name:"NEXORA CITY",color:0x6848d9,ground:0x211b50},
+ {name:"LAVA DIMENSION",color:0xff693d,ground:0x492027},
+ {name:"GALAXY EXTREME",color:0x26d9e8,ground:0x102d50}
+];
+
+let levelNumber=1,coins=0,paused=true,started=false;
+let yaw=0,pitch=-.15,verticalSpeed=0,onGround=false;
+let cameraMode=0,checkpoint=new THREE.Vector3(0,1,7);
+const keys={};
+const platforms=[],coinObjects=[];
+let finish=null,checkpointObject=null;
+
+const player=new THREE.Group();
+scene.add(player);
+
+function block(parent,x,y,z,sx,sy,sz,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(sx,sy,sz),
+  new THREE.MeshStandardMaterial({color,roughness:.55})
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;mesh.receiveShadow=true;
+ parent.add(mesh);return mesh;
 }
 
-function update(){
- if(gameOver)return;
- if(keys.left)player.x-=4;
- if(keys.right)player.x+=4;
- player.x=Math.max(0,Math.min(665,player.x));
+// Original fully clothed character
+function makeCharacter(){
+ player.clear();
+ block(player,0,0.05,0,.9,.45,.55,0x27234d);
+ block(player,0,.75,0,.72,1.05,.42,0x7048db);
+ block(player,0,1.65,0,.62,.62,.6,0xffd1ad);
+ block(player,0,2.0,-.02,.68,.16,.66,0x25233f);
+ block(player,-.49,.78,0,.25,.9,.3,0x9a82ed);
+ block(player,.49,.78,0,.25,.9,.3,0x9a82ed);
+ block(player,-.22,-.62,0,.28,.8,.34,0x252c50);
+ block(player,.22,-.62,0,.28,.8,.34,0x252c50);
+ block(player,-.22,-1.02,.1,.36,.2,.52,0x26c7ed);
+ block(player,.22,-1.02,.1,.36,.2,.52,0x26c7ed);
+}
+makeCharacter();
 
- player.vy+=0.55;
- let oldY=player.y;
- player.y+=player.vy;
- player.onGround=false;
+function clearLevel(){
+ for(const p of platforms)scene.remove(p);
+ for(const c of coinObjects)scene.remove(c);
+ platforms.length=0;coinObjects.length=0;
+ if(finish)scene.remove(finish);
+ if(checkpointObject)scene.remove(checkpointObject);
+}
 
- for(const p of platforms){
-  if(player.vy>=0 &&
-   oldY+player.h<=p.y+5 &&
-   player.y+player.h>=p.y &&
-   player.x+player.w>p.x-camera &&
-   player.x<p.x-camera+p.w){
-    player.y=p.y-player.h;
-    player.vy=0;
-    player.onGround=true;
+function platform(x,y,z,w,d,color){
+ const p=block(scene,x,y-.25,z,w,.5,d,color);
+ p.userData={top:y,x,z,w,d};
+ platforms.push(p);return p;
+}
+
+function buildLevel(){
+ clearLevel();
+ const world=worlds[Math.floor((levelNumber-1)/5)];
+ const stage=(levelNumber-1)%5;
+ scene.background=new THREE.Color(world.ground);
+ scene.fog.color.set(world.ground);
+
+ const difficulty=stage+Math.floor((levelNumber-1)/5)*2;
+ const base=world.color;
+ const startColor=base;
+ platform(0,0,7,7,7,startColor);
+ let x=0,z=3;
+ checkpoint.set(0,1,7);
+
+ for(let i=0;i<9;i++){
+  z-=3.8+Math.min(difficulty*.12,.8);
+  x+=(i%2===0?1:-1)*(1.1+difficulty*.12);
+  const width=Math.max(2.2,4.5-difficulty*.22);
+  const color=i===4?0x35d7bd:base;
+  platform(x,Math.min(i*.13,1.1),z,width,3.2,color);
+
+  if(i===4){
+   checkpointObject=block(scene,x,Math.min(i*.13,1.1)+.12,z,1.2,.15,1.2,0x35d7bd);
+   checkpointObject.userData.isCheckpoint=true;
+  }
+
+  if(i===1||i===3||i===5||i===7){
+   const c=new THREE.Mesh(
+    new THREE.TorusGeometry(.38,.12,10,20),
+    new THREE.MeshStandardMaterial({color:0xffd84a,emissive:0x775000})
+   );
+   c.position.set(x,1.3+Math.min(i*.13,1.1),z);
+   c.rotation.x=Math.PI/2;
+   c.userData.collected=false;
+   scene.add(c);coinObjects.push(c);
   }
  }
- if(player.y>430){
-  gameOver=true;
-  message.textContent="Oops! Press RESTART to try again.";
- }
- if(player.x>665){
-  if(camera<650)camera+=4;
-  else{
-   gameOver=true;
-   message.textContent="🏆 YOU WON! Amazing job!";
-  }
- }
- for(const c of coins){
-  if(!c.got &&
-   Math.abs(player.x+17-(c.x-camera))<24 &&
-   Math.abs(player.y+25-c.y)<30){
-    c.got=true;score++;
-    scoreText.textContent="💎 Coins: "+score;
-  }
- }
+ const endZ=z-4;
+ platform(x,Math.min(9*.13,1.1),endZ,7,7,0x35d7bd);
+ finish=block(scene,x,2,endZ,2.5,3,2.5,0xffd84a);
+ finish.material.transparent=true;
+ finish.material.opacity=.8;
+
+ player.position.set(0,1,7);
+ verticalSpeed=0;
+ onGround=false;
+ updateLabels();
 }
 
-function draw(){
- ctx.clearRect(0,0,700,400);
- ctx.fillStyle="#171044";
- ctx.fillRect(0,0,700,400);
-
- for(let i=0;i<18;i++){
-  ctx.fillStyle="#ffffff";
-  ctx.globalAlpha=.4;
-  ctx.fillRect((i*83-camera*.15)%700,30+(i*47)%150,3,3);
- }
- ctx.globalAlpha=1;
-
- for(const p of platforms){
-  let x=p.x-camera;
-  if(x+p.w<0||x>700)continue;
-  ctx.fillStyle="#783dff";
-  ctx.fillRect(x,p.y,p.w,p.h);
-  ctx.fillStyle="#00dfff";
-  ctx.fillRect(x,p.y,p.w,5);
- }
- for(const c of coins){
-  if(c.got)continue;
-  ctx.fillStyle="#ffd700";
-  ctx.beginPath();
-  ctx.arc(c.x-camera,c.y,10,0,Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle="#fff1a0";
-  ctx.stroke();
- }
- drawCharacter();
- if(gameOver){
-  ctx.fillStyle="rgba(0,0,0,.5)";
-  ctx.fillRect(0,0,700,400);
-  ctx.fillStyle="white";
-  ctx.font="bold 30px Arial";
-  ctx.fillText(message.textContent.includes("WON")?"YOU WON!":"TRY AGAIN",230,190);
- }
+function updateLabels(){
+ document.getElementById("world").textContent=worlds[Math.floor((levelNumber-1)/5)].name;
+ document.getElementById("level").textContent="LEVEL "+levelNumber+" / 15";
+ document.getElementById("coins").textContent="🪙 Coins: "+coins;
 }
 
-function loop(){
- update();draw();requestAnimationFrame(loop);
+function resetPlayer(){
+ player.position.copy(checkpoint);
+ verticalSpeed=0;
 }
-loop();
 
-function jump(){
- if(player.onGround&&!gameOver){
-  player.vy=-12;
-  player.onGround=false;
- }
+function showMenu(title,message,buttonText){
+ paused=true;
+ document.exitPointerLock?.();
+ document.getElementById("menu").style.display="flex";
+ document.querySelector("#menu h1").textContent=title;
+ document.getElementById("message").textContent=message;
+ document.getElementById("start").textContent=buttonText;
 }
-document.getElementById("jump").onclick=jump;
-document.getElementById("left").onpointerdown=()=>keys.left=true;
-document.getElementById("left").onpointerup=()=>keys.left=false;
-document.getElementById("left").onpointerleave=()=>keys.left=false;
-document.getElementById("right").onpointerdown=()=>keys.right=true;
-document.getElementById("right").onpointerup=()=>keys.right=false;
-document.getElementById("right").onpointerleave=()=>keys.right=false;
-document.getElementById("restart").onclick=reset;
+
+function startGame(){
+ document.getElementById("menu").style.display="none";
+ paused=false;started=true;
+ renderer.domElement.requestPointerLock?.();
+}
+
+document.getElementById("start").addEventListener("click",()=>{
+ if(!started)buildLevel();
+ startGame();
+});
+
+document.addEventListener("pointerlockchange",()=>{
+ if(document.pointerLockElement!==renderer.domElement&&started&&!paused){
+  showMenu("PAUSED","Press PLAY to continue your adventure.","RESUME");
+ }
+});
+
+document.addEventListener("mousemove",e=>{
+ if(document.pointerLockElement===renderer.domElement&&!paused){
+  yaw-=e.movementX*.0025;
+  pitch-=e.movementY*.002;
+  pitch=Math.max(-.9,Math.min(.5,pitch));
+ }
+});
+
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
- if(e.code==="Space"||e.key==="ArrowUp")jump();
+ keys[e.code]=true;
+ if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
+ if(e.code==="KeyV")cameraMode=1-cameraMode;
+ if(e.code==="Escape"&&started&&!paused)showMenu("PAUSED","Take a break. Your progress is waiting.","RESUME");
 });
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+document.addEventListener("keyup",e=>keys[e.code]=false);
+
+function updatePlayer(dt){
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const move=new THREE.Vector3();
+ if(keys.KeyW||keys.ArrowUp)move.add(forward);
+ if(keys.KeyS||keys.ArrowDown)move.sub(forward);
+ if(keys.KeyD||keys.ArrowRight)move.add(right);
+ if(keys.KeyA||keys.ArrowLeft)move.sub(right);
+ if(move.length()>0)move.normalize();
+
+ const speed=8;
+ const oldY=player.position.y;
+ player.position.x+=move.x*speed*dt;
+ player.position.z+=move.z*speed*dt;
+
+ if(keys.Space&&onGround){
+  verticalSpeed=10.5;onGround=false;
+ }
+ verticalSpeed-=25*dt;
+ player.position.y+=verticalSpeed*dt;
+ onGround=false;
+
+ const px=player.position.x,pz=player.position.z;
+ for(const p of platforms){
+  const d=p.userData;
+  if(px>d.x-d.w/2+.05&&px<d.x+d.w/2-.05&&pz>d.z-d.d/2+.05&&pz<d.z+d.d/2-.05){
+   if(verticalSpeed<=0&&oldY>=d.top&&player.position.y<=d.top){
+    player.position.y=d.top;
+    verticalSpeed=0;onGround=true;
+   }
+  }
+ }
+ if(player.position.y<-12)resetPlayer();
+
+ for(const c of coinObjects){
+  if(!c.userData.collected&&player.position.distanceTo(c.position)<1.5){
+   c.userData.collected=true;scene.remove(c);coins++;updateLabels();
+  }
+  c.rotation.z+=dt*2;
+ }
+
+ if(checkpointObject&&player.position.distanceTo(checkpointObject.position)<1.8){
+  checkpoint.set(checkpointObject.position.x,checkpointObject.position.y+1,checkpointObject.position.z);
+ }
+
+ if(finish&&player.position.distanceTo(finish.position)<2.2){
+  if(levelNumber<15){
+   levelNumber++;
+   buildLevel();
+   showMenu("LEVEL COMPLETE!","Amazing! You unlocked the next level.","NEXT LEVEL");
+  }else{
+   showMenu("CHAMPION!","You completed all 15 PLAYNEXORA levels! Total coins: "+coins,"PLAY AGAIN");
+   started=false;levelNumber=1;
+  }
+ }
+}
+
+function updateCamera(){
+ const target=player.position.clone();
+ target.y+=cameraMode===0?1.1:1.7;
+ let offset;
+ if(cameraMode===0){
+  offset=new THREE.Vector3(0,.3,0);
+  camera.position.copy(target);
+  camera.rotation.order="YXZ";
+  camera.rotation.set(pitch,yaw,0);
+ }else{
+  offset=new THREE.Vector3(0,3.2,8.5);
+  offset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  camera.position.copy(target).add(offset);
+  camera.lookAt(target);
+  camera.rotation.order="YXZ";
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+ }
+}
+
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-previous)/1000,.04);previous=now;
+ if(!paused)updatePlayer(dt);
+ updateCamera();
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+buildLevel();
 </script>
 </body>
 </html>
